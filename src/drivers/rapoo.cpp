@@ -109,11 +109,12 @@ bool ReadBattery(std::unique_ptr<HidDev>& slot, const HidColl& c, Rapoo::Battery
 void PollRapoo(PollContext& ctx) {
     std::set<std::wstring> present;
     for (auto [vid, pid] : ctx.Products(0x24AE)) {
-        for (const HidColl* c : ctx.Find(vid, pid, [pid](const HidColl& c) {
+        const auto productId = pid;  // structured bindings can't be captured before C++20
+        for (const HidColl* c : ctx.Find(vid, pid, [productId](const HidColl& c) {
                  // The other vendor collections are for configuration/firmware, not battery.
                  return c.page() == 0xFF00 && c.usage() == 0x0002 &&
-                        (c.inLen() == 16 || c.inLen() == 19 || (c.inLen() == 13 && pid == 0x1417) ||
-                         (c.inLen() == 7 && IsLegacyVT3Pro(pid)));
+                        (c.inLen() == 16 || c.inLen() == 19 || (c.inLen() == 13 && productId == 0x1417) ||
+                         (c.inLen() == 7 && IsLegacyVT3Pro(productId)));
              })) {
             present.insert(c->path);
             auto& slot = g_rapoo[c->path];

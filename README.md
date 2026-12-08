@@ -439,6 +439,22 @@ Phase 1 covers Logitech, Razer, SteelSeries, Corsair, HyperX, PlayStation, Coole
 Finalmouse, Keychron, Ninjutso, Rapoo, Zebronics (3554:FC0A) and the shared Kysona/Pulsar/ATK/G-Wolves
 protocols. Bluetooth/UPower fallbacks, HeadsetControl and the remaining vendors are planned follow-up phases.
 
+## macOS (experimental)
+
+A macOS build uses the same vendor drivers with an IOKit HID backend and a menu-bar item (AppKit).
+The macOS-only files are in `src/macos/`, and `build-macos.sh` builds it. It needs only the Xcode
+Command Line Tools (`xcode-select --install`); no CMake or third-party libraries.
+
+```sh
+./build-macos.sh
+build/macos/batteryhub --list     # print detected levels and exit
+build/macos/batteryhub --dump     # list HID collections
+open build/macos/BatteryHub.app   # menu-bar app (no Dock icon)
+```
+
+macOS may ask for Input Monitoring (HID devices) and Bluetooth permission the first time the app
+reads a device.
+
 ## Limitations
 
 - **Crowded taskbars:** with a very full centered Windows 11 taskbar, the app buttons can reach the widget. On Windows 10 the task-button area is narrowed automatically.

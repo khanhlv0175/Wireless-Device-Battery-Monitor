@@ -30,8 +30,9 @@ inline std::string WideToUtf8(const std::wstring& s) {
 inline unsigned long long PlatNowMs() { return GetTickCount64(); }
 inline void PlatSleep(unsigned long ms) { Sleep(ms); }
 
-#else  // __linux__
+#else  // POSIX: Linux and macOS
 
+#include <cerrno>
 #include <chrono>
 #include <cstdint>
 #include <thread>
@@ -40,7 +41,13 @@ inline void PlatSleep(unsigned long ms) { Sleep(ms); }
 using BYTE = unsigned char;
 using USHORT = unsigned short;
 using SHORT = short;
+#if defined(__APPLE__)
+// CoreFoundation's CFPlugInCOM.h (reached through IOKit) typedefs ULONG as UInt32, i.e. unsigned
+// int. Match it exactly so the two definitions coexist in the macOS HID backend.
+using ULONG = unsigned int;
+#else
 using ULONG = unsigned long;
+#endif
 using LONG = long;
 using UINT = unsigned int;
 using DWORD = unsigned long;
@@ -52,6 +59,8 @@ inline ULONGLONG GetTickCount64() {
     return (ULONGLONG)duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 inline void Sleep(DWORD ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
+// Diagnostic text only: the closest POSIX equivalent of the last Win32 error code.
+inline DWORD GetLastError() { return (DWORD)errno; }
 inline unsigned long long PlatNowMs() { return GetTickCount64(); }
 inline void PlatSleep(unsigned long ms) { Sleep((DWORD)ms); }
 
